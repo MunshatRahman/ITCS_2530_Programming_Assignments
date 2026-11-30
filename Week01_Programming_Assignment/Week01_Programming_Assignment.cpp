@@ -9,10 +9,15 @@
 #include <limits>
 using namespace std;
 
-// Enum declaration for week 6 assignment
+// Enum declaration
 enum RouteType { Urban = 1, Trail, Mountain };
 
-//Function prototypes for Week 5
+// Declaring the struct for week 7 assignment
+struct Session {
+	double distance;
+};
+
+//Function prototypes
 void ConsoleColor();
 void DisplayBanner();
 void RouteData(string& StartPoint, string& Dest1, string& Dest2, int& minutes, double& DistAtoB, double& DistBtoC);
@@ -20,9 +25,9 @@ double CalculateDistance(double DistAtoB, double DistBtoC);
 void DisplayMenu();
 void SaveReport(string StartPoint, string Dest1, string Dest2, int minutes, double TotalDist, double TrainingSum);
 
-// Array function prototypes for Week 6 assignment
-void GetTrainingData(double Distances[], int size);
-double CalculateTotalTraining(const double Distances[], int size);
+// Array function prototypes with week 7 updates
+void GetTrainingData(Session sessions[], int size);
+double CalculateTotalTraining(const Session sessions[], int size);
 void EvaluateRouteType(double TotalDist); 
 
 int main() { 
@@ -42,17 +47,17 @@ int main() {
 	double TotalDistance;
 	int MenuChoice;
 
-	// Declaring a local array for Week 6 assignment
+	// Declaring a local array with week 7 update
 	const int TrainingSessions = 3;
-	double TrainingDistances[TrainingSessions] = { 0.0, 0.0, 0.0 };
+	Session TrainingDistances[TrainingSessions];
 	
 	// Calling the route data function. This function collects the user's biking route information.
 	RouteData(StartingPoint, FirstDestination, NextDestination, Minutes, DistancefromPointAtoB, DistancefromPointBtoC);
 	
-	// Calling the get training data function for Week 6 assignment. This function collects the user's training distances.
+	// Calling the get training data function. This function collects the user's training distances.
 	GetTrainingData(TrainingDistances, TrainingSessions);
 
-	// Calling the calculate total training function for Week 6 assignment. This function calculates the total training distance.
+	// Calling the calculate total training function. This function calculates the total training distance.
 	double TrainingSum = CalculateTotalTraining(TrainingDistances, TrainingSessions);
 
 	// Calling the calculate distance function.
@@ -76,7 +81,7 @@ int main() {
 		cout << "\nBoth of your destinations are within 5 miles." << endl;
 	}
 
-	// Calling the evaluate route type function for Week 6 assignment. This function evaluates the route type based on the total distance.
+	// Calling the evaluate route type function. This function evaluates the route type based on the total distance.
 	EvaluateRouteType(TotalDistance);
 
 	// For loops about the route distance checkpoints.
@@ -182,31 +187,31 @@ void DisplayMenu() {
 	cout << "Please select an option (1-3): ";
 }
 
-// 6. Defining the array function to collect training distances from the user for Week 6 assignment.
-void GetTrainingData(double Distances[], int size) {
+// 6. Defining the array function to collect training distances from the user. Updated for Week 7 assignment with struct Session.
+void GetTrainingData(Session sessions[], int size) {
 	cout << "\n--- Past Training Sessions ---" << endl;
 	for (int i = 0; i < size; i++) {
 		cout << "Ride " << (i + 1) << " distance in miles: ";
-		cin >> Distances[i];
-		while (cin.fail() || Distances[i] <= 0) {
+		cin >> sessions[i].distance;
+		while (cin.fail() || sessions[i].distance <= 0) {
 			cin.clear();
 			cin.ignore(numeric_limits<streamsize>::max(), '\n');
 			cout << "Invalid Input. Distance must be greater than zero. Please enter a valid distance in miles: ";
-			cin >> Distances[i];
+			cin >> sessions[i].distance;
 		}
 	}
 }
 
-// 7. Defining the array function to calculate the total training distance for Week 6 assignment.
-double CalculateTotalTraining(const double Distances[], int size) {
+// 7. Defining the array function to calculate the total training distance. Updated for Week 7 assignment with struct Session.
+double CalculateTotalTraining(const Session sessions[], int size) {
 	double sum = 0;
 	for (int i = 0; i < size; i++) {
-		sum += Distances[i];
+		sum += sessions[i].distance;
 	}
 	return sum;
 }
 
-// 8. Function to evaluate the route type based on the total distance for Week 6 assignment.
+// 8. Function to evaluate the route type based on the total distance.
 void EvaluateRouteType(double TotalDist) {
 	RouteType Route;
 	if (TotalDist < 5.0) {
