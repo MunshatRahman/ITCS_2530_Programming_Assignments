@@ -12,9 +12,91 @@ using namespace std;
 // Enum declaration
 enum RouteType { Urban = 1, Trail, Mountain };
 
-// Declaring the struct for week 7 assignment
+// Declaring the struct
 struct Session {
 	double distance;
+};
+
+// Declaring classes for week 8 assignment
+class BikingTracker {
+private:
+	static const int MaxSessions = 3;
+	Session sessions[MaxSessions];
+	double TotalTrainingDistance;
+
+public:
+	// Constructor initializing the object
+	BikingTracker() {
+		TotalTrainingDistance = 0.0;
+		for (int i = 0; i < MaxSessions; i++) {
+			sessions[i].distance = 0.0;
+		}
+	}
+
+	// 1. Public member function to collect training distances from the user
+	void CollectTrainingSessions() {
+		cout << "\n--- Past Training Sessions ---" << endl;
+		for (int i = 0; i < MaxSessions; i++) {
+			cout << "Ride " << (i + 1) << " distance in miles: ";
+			cin >> sessions[i].distance;
+			while (cin.fail() || sessions[i].distance <= 0) {
+				cin.clear();
+				cin.ignore(numeric_limits<streamsize>::max(), '\n');
+				cout << "Invalid Input. Distance must be greater than zero. Please enter a valid distance in miles: ";
+				cin >> sessions[i].distance;
+			}
+		}
+	}
+
+	// 2. Public member function to calculate the total training distance
+	double CalculateTotal() {
+		TotalTrainingDistance = 0.0;
+		for (int i = 0; i < MaxSessions; i++) {
+			TotalTrainingDistance += sessions[i].distance;
+		}
+		return TotalTrainingDistance;
+	}
+
+	// 3. Public member function to display the options menu
+	void DisplayMenu() const {
+		cout << "\nOptions Menu:" << endl;
+		cout << "1. View and Save Route Summary" << endl;
+		cout << "2. Modify Route" << endl;
+		cout << "3. Exit" << endl;
+		cout << "Please select an option (1-3): ";
+	}
+
+	// 4. Public member function to save the route summary
+	void SaveReport(string StartPoint, string Dest1, string Dest2, int minutes, double TotalDist, double TrainingSum) {
+		ofstream reportFile("report.txt");
+
+		cout << fixed << setprecision(2);
+		reportFile << fixed << setprecision(2);
+
+		cout << "\n----------- YOUR BIKING ROUTE SUMMARY -----------" << endl;
+		reportFile << "\n----------- YOUR BIKING ROUTE SUMMARY -----------" << endl;
+
+		cout << left << setw(24) << "Starting Point: " << right << setw(25) << StartPoint << endl;
+		reportFile << left << setw(24) << "Starting Point: " << right << setw(25) << StartPoint << endl;
+
+		cout << left << setw(24) << "First Destination: " << right << setw(25) << Dest1 << endl;
+		reportFile << left << setw(24) << "First Destination: " << right << setw(25) << Dest1 << endl;
+
+		cout << left << setw(24) << "Next Destination: " << right << setw(25) << Dest2 << endl;
+		reportFile << left << setw(24) << "Next Destination: " << right << setw(25) << Dest2 << endl;
+
+		cout << left << setw(24) << "Time (minutes): " << right << setw(25) << minutes << endl;
+		reportFile << left << setw(24) << "Time (minutes): " << right << setw(25) << minutes << endl;
+
+		cout << left << setw(24) << "Total Distance (miles): " << right << setw(25) << TotalDist << endl;
+		reportFile << left << setw(24) << "Total Distance (miles): " << right << setw(25) << TotalDist << endl;
+
+		cout << left << setw(32) << "Total Training Distance: " << right << setw(17) << TrainingSum << endl;
+		reportFile << left << setw(32) << "Total Training Distance: " << right << setw(17) << TrainingSum << endl;
+
+		reportFile.close();
+		cout << "\nReport successfully saved to report.txt!\n";
+	}
 };
 
 //Function prototypes
@@ -22,12 +104,6 @@ void ConsoleColor();
 void DisplayBanner();
 void RouteData(string& StartPoint, string& Dest1, string& Dest2, int& minutes, double& DistAtoB, double& DistBtoC);
 double CalculateDistance(double DistAtoB, double DistBtoC);
-void DisplayMenu();
-void SaveReport(string StartPoint, string Dest1, string Dest2, int minutes, double TotalDist, double TrainingSum);
-
-// Array function prototypes with week 7 updates
-void GetTrainingData(Session sessions[], int size);
-double CalculateTotalTraining(const Session sessions[], int size);
 void EvaluateRouteType(double TotalDist); 
 
 int main() { 
@@ -47,18 +123,15 @@ int main() {
 	double TotalDistance;
 	int MenuChoice;
 
-	// Declaring a local array with week 7 update
-	const int TrainingSessions = 3;
-	Session TrainingDistances[TrainingSessions];
+	// Instantiating the BikingTracker class object for week 8
+	BikingTracker MyTracker;
 	
 	// Calling the route data function. This function collects the user's biking route information.
 	RouteData(StartingPoint, FirstDestination, NextDestination, Minutes, DistancefromPointAtoB, DistancefromPointBtoC);
 	
-	// Calling the get training data function. This function collects the user's training distances.
-	GetTrainingData(TrainingDistances, TrainingSessions);
-
-	// Calling the calculate total training function. This function calculates the total training distance.
-	double TrainingSum = CalculateTotalTraining(TrainingDistances, TrainingSessions);
+	// Calling the class member functions for training data and calculation for Week 8
+	MyTracker.CollectTrainingSessions();
+	double TrainingSum = MyTracker.CalculateTotal();
 
 	// Calling the calculate distance function.
 	TotalDistance = CalculateDistance(DistancefromPointAtoB, DistancefromPointBtoC);
@@ -94,13 +167,12 @@ int main() {
 	// Adding user input options menu using switch
 	do { 
 		// Calling the display menu function. This function displays the options menu.
-		DisplayMenu();
+		MyTracker.DisplayMenu();
 		cin >> MenuChoice;
 						
 		switch (MenuChoice) {
 			case 1: {
-				// Calling the save report function (the pretty summary table). This function displays the summary report.
-				SaveReport(StartingPoint, FirstDestination, NextDestination, Minutes, TotalDistance, TrainingSum); 
+				MyTracker.SaveReport(StartingPoint, FirstDestination, NextDestination, Minutes, TotalDistance, TrainingSum); 
 				break;
 			}
 			case 2: {
@@ -178,40 +250,7 @@ double CalculateDistance(double DistAtoB, double DistBtoC) {
 	return DistAtoB + DistBtoC;
 }
 
-// 5. Function to display the options menu
-void DisplayMenu() {
-	cout << "\nOptions Menu:" << endl;
-	cout << "1. View and Save Route Summary" << endl;
-	cout << "2. Modify Route" << endl;
-	cout << "3. Exit" << endl;
-	cout << "Please select an option (1-3): ";
-}
-
-// 6. Defining the array function to collect training distances from the user. Updated for Week 7 assignment with struct Session.
-void GetTrainingData(Session sessions[], int size) {
-	cout << "\n--- Past Training Sessions ---" << endl;
-	for (int i = 0; i < size; i++) {
-		cout << "Ride " << (i + 1) << " distance in miles: ";
-		cin >> sessions[i].distance;
-		while (cin.fail() || sessions[i].distance <= 0) {
-			cin.clear();
-			cin.ignore(numeric_limits<streamsize>::max(), '\n');
-			cout << "Invalid Input. Distance must be greater than zero. Please enter a valid distance in miles: ";
-			cin >> sessions[i].distance;
-		}
-	}
-}
-
-// 7. Defining the array function to calculate the total training distance. Updated for Week 7 assignment with struct Session.
-double CalculateTotalTraining(const Session sessions[], int size) {
-	double sum = 0;
-	for (int i = 0; i < size; i++) {
-		sum += sessions[i].distance;
-	}
-	return sum;
-}
-
-// 8. Function to evaluate the route type based on the total distance.
+// 5. Function to evaluate the route type based on the total distance.
 void EvaluateRouteType(double TotalDist) {
 	RouteType Route;
 	if (TotalDist < 5.0) {
@@ -239,36 +278,4 @@ void EvaluateRouteType(double TotalDist) {
 		cout << "General Route" << endl;
 		break;
 	}
-}
-
-// 9. Function to save the route summary
-void SaveReport(string StartPoint, string Dest1, string Dest2, int minutes, double TotalDist, double TrainingSum) {
-	ofstream reportFile("report.txt");
-	
-	cout << fixed << setprecision(2);
-	reportFile << fixed << setprecision(2);
-	
-	cout << "\n----------- YOUR BIKING ROUTE SUMMARY -----------" << endl;
-	reportFile << "\n----------- YOUR BIKING ROUTE SUMMARY -----------" << endl;
-	
-	cout << left << setw(24) << "Starting Point: " << right << setw(25) << StartPoint << endl;
-	reportFile << left << setw(24) << "Starting Point: " << right << setw(25) << StartPoint << endl;
-	
-	cout << left << setw(24) << "First Destination: " << right << setw(25) << Dest1 << endl;
-	reportFile << left << setw(24) << "First Destination: " << right << setw(25) << Dest1 << endl;
-	
-	cout << left << setw(24) << "Next Destination: " << right << setw(25) << Dest2 << endl;
-	reportFile << left << setw(24) << "Next Destination: " << right << setw(25) << Dest2 << endl;
-	
-	cout << left << setw(24) << "Time (minutes): " << right << setw(25) << minutes << endl;
-	reportFile << left << setw(24) << "Time (minutes): " << right << setw(25) << minutes << endl;
-	
-	cout << left << setw(24) << "Total Distance (miles): " << right << setw(25) << TotalDist << endl;
-	reportFile << left << setw(24) << "Total Distance (miles): " << right << setw(25) << TotalDist << endl;
-	
-	cout << left << setw(32) << "Total Training Distance: " << right << setw(17) << TrainingSum << endl;
-	reportFile << left << setw(32) << "Total Training Distance: " << right << setw(17) << TrainingSum << endl;
-
-	reportFile.close();
-	cout << "\nReport successfully saved to report.txt!\n";
 }
