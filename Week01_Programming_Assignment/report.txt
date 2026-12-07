@@ -1,8 +1,8 @@
 
 ----------- YOUR BIKING ROUTE SUMMARY -----------
-Starting Point:                           Point A
-First Destination:                        Point B
-Next Destination:                         Point C
+Starting Point:                                 a
+First Destination:                              b
+Next Destination:                               c
 Time (minutes):                                30
 Total Distance (miles):                      5.00
 Total Training Distance:                    33.00
